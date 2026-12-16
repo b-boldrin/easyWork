@@ -126,6 +126,20 @@ linhas e copia tudo; `@` referencia issues (ex.: `@Issue 2039`). As dailies fica
 em `~/.easywork/daily/<YYYY-MM-DD>.json`, com navegacao entre datas e historico; o localStorage
 funciona como cache. Backend `GET/PUT /day`, `GET /days` e `GET /search`; org/repo opcionais na config.
 
+### `agents`
+
+Aba **Agentes** (grupo Agentes): gerenciamento **nativo** de issues do fluxo
+[ABC](https://github.com/b-boldrin/abc-workflow) e de agentes locais
+(`opencode`, `cursor-agent`, `claude`) via sessoes PTY, terminal xterm
+embutido e logs persistentes. Abas **Issues**, **Execucoes**, **Repositorios**
+e **Sessoes**; integra o **Issue Viewer** (botao **Agentes** no drawer da
+issue) e oferece um **widget no canvas** com as execucoes recentes atualizado a
+cada 5s. Config: `workspace_root`, `org`, `repo` e `default_agent`; workspace ABC com
+repositorios LOCAL/HML; issue homes em `<abc>/issues`; logs em
+`~/.easywork/agents`. Roda CLIs locais com os
+privilegios do usuario, nao edita os repositorios base e nao faz merge de PRs.
+Guia completo: [docs/AGENTS.md](docs/AGENTS.md).
+
 ## Estrutura
 
 ```
