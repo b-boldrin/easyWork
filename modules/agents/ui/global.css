@@ -1,0 +1,275 @@
+/* Agentes: lista compacta de execucoes no canvas.
+ *
+ * O canvas desenha a moldura do bloco; aqui ficam o cabecalho, os estados e
+ * uma lista de runs com status, issue, agente e tempo relativo. As cores vem
+ * de var(--cv-*) com fallback para o tema, entao claro/escuro acompanham sem
+ * regras duplicadas.
+ */
+
+.cv-ext-agents.ag-root {
+  --ag-line: var(--cv-hairline, var(--line, rgba(127, 127, 127, 0.22)));
+  --ag-fill: var(--cv-fill-1, rgba(127, 127, 127, 0.07));
+  --ag-fill-2: var(--cv-fill-2, rgba(127, 127, 127, 0.12));
+  --ag-text: var(--cv-text, var(--text, #e6edf3));
+  --ag-muted: var(--cv-text-2, var(--muted, rgba(230, 237, 243, 0.62)));
+  --ag-accent: var(--accent, #7c93ff);
+  --ag-danger: var(--cv-danger, var(--bad, #f06a6a));
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 10px 8px;
+  overflow: hidden;
+  color: var(--ag-text);
+  font-family: var(--cv-font, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--cv-t-small, 12px);
+  line-height: 1.35;
+}
+
+.cv-ext-agents [hidden] {
+  display: none !important;
+}
+
+/* --- cabecalho ----------------------------------------------------------- */
+
+.cv-ext-agents .ag-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 2px 7px;
+  border-bottom: 1px solid var(--ag-line);
+}
+
+.cv-ext-agents .ag-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cv-ext-agents .ag-title {
+  font-size: var(--cv-t-title, 15px);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.cv-ext-agents .ag-count {
+  overflow: hidden;
+  color: var(--ag-muted);
+  font-size: var(--cv-t-caption, 11px);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-ext-agents .ag-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.cv-ext-agents .ag-open {
+  padding: 4px 7px;
+  border-radius: 7px;
+  color: color-mix(in srgb, var(--ag-accent) 84%, var(--ag-text));
+  font-size: var(--cv-t-caption, 11px);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--cv-fast, 140ms) ease;
+}
+
+.cv-ext-agents .ag-open:hover {
+  background: var(--ag-fill);
+}
+
+/* --- botoes e links ------------------------------------------------------ */
+
+.cv-ext-agents .ag-btn {
+  appearance: none;
+  padding: 3px 9px;
+  border: 1px solid var(--ag-line);
+  border-radius: 8px;
+  background: var(--ag-fill);
+  color: inherit;
+  font: inherit;
+  font-size: var(--cv-t-caption, 11px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--cv-fast, 140ms) ease, border-color var(--cv-fast, 140ms) ease;
+}
+
+.cv-ext-agents .ag-btn:hover:not(:disabled) {
+  background: var(--ag-fill-2);
+}
+
+.cv-ext-agents .ag-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cv-ext-agents .ag-link {
+  color: color-mix(in srgb, var(--ag-accent) 84%, var(--ag-text));
+  font-size: var(--cv-t-caption, 11px);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cv-ext-agents .ag-link:hover {
+  text-decoration: underline;
+}
+
+.cv-ext-agents .ag-open:focus-visible,
+.cv-ext-agents .ag-link:focus-visible,
+.cv-ext-agents .ag-btn:focus-visible,
+.cv-ext-agents .ag-row:focus-visible {
+  outline: 2px solid var(--cv-ring, var(--ag-accent));
+  outline-offset: 2px;
+}
+
+/* --- corpo / estados ----------------------------------------------------- */
+
+.cv-ext-agents .ag-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 7px;
+}
+
+.cv-ext-agents .ag-note {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 18px 14px;
+  border-radius: var(--cv-r-plate, 14px);
+  background: var(--ag-fill);
+  box-shadow: inset 0 0 0 1px var(--ag-line);
+  color: var(--ag-muted);
+  text-align: center;
+}
+
+.cv-ext-agents .ag-note p {
+  margin: 0;
+  color: var(--ag-text);
+  font-size: var(--cv-t-body, 13px);
+  font-weight: 550;
+}
+
+.cv-ext-agents .ag-error-text {
+  max-width: 90%;
+  margin: 0;
+  color: var(--ag-danger);
+  font-size: var(--cv-t-small, 12px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cv-ext-agents .ag-stale {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bad, #f06a6a) 12%, transparent);
+  color: var(--ag-muted);
+  font-size: var(--cv-t-caption, 11px);
+}
+
+.cv-ext-agents .ag-stale-retry {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* --- lista --------------------------------------------------------------- */
+
+.cv-ext-agents .ag-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cv-ext-agents .ag-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ag-fill);
+  box-shadow: inset 0 0 0 1px transparent;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--cv-fast, 140ms) ease, box-shadow var(--cv-fast, 140ms) ease;
+}
+
+.cv-ext-agents .ag-row:hover {
+  background: var(--ag-fill-2);
+}
+
+.cv-ext-agents .ag-row.is-running {
+  background: color-mix(in srgb, var(--ag-accent) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ag-accent) 26%, transparent);
+}
+
+.cv-ext-agents .ag-pill {
+  flex: 0 0 auto;
+  font-size: var(--cv-t-caption, 10px);
+  line-height: 1.4;
+}
+
+.cv-ext-agents .ag-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cv-ext-agents .ag-issue {
+  overflow: hidden;
+  color: var(--ag-text);
+  font-size: var(--cv-t-small, 12px);
+  font-weight: 560;
+  letter-spacing: -0.004em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-ext-agents .ag-meta {
+  overflow: hidden;
+  color: var(--ag-muted);
+  font-size: var(--cv-t-caption, 11px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

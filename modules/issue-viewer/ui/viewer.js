@@ -493,6 +493,15 @@ function openDrawer(repo, number, link) {
     h("div", { class: "iv-top" },
       h("span", { class: "iv-kicker" }, `${repo} · issue #${number}`),
       h("span", { class: "spacer" }),
+      h("a", {
+        class: "iv-agentes",
+        href: `/agents?issue=${encodeURIComponent(repo)}&number=${encodeURIComponent(number)}`,
+        "data-link": "",
+        title: "Abrir no Agentes",
+        onclick: (e) => {
+          if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) close(false);
+        },
+      }, "Agentes"),
       closeBtn),
     body,
     resizeHandle);
