@@ -1,0 +1,53 @@
+{
+  "id": "agents",
+  "name": "Agentes",
+  "version": "0.2.0",
+  "description": "Gerencia issues e agentes locais via terminal (opencode, cursor-agent, claude): issue home, prompts do workflow ABC, sessoes PTY, logs e repositorios base.",
+  "permissions": [
+    "agent:run",
+    "github:read-issues"
+  ],
+  "github_scopes": [
+    "repo"
+  ],
+  "config": [
+    {
+      "key": "workspace_root",
+      "label": "Agentes: workspace ABC (pasta raiz do abc; vazio = detectar)",
+      "default": ""
+    },
+    {
+      "key": "org",
+      "label": "Agentes: organizacao GitHub para busca de issues (opcional)",
+      "default": ""
+    },
+    {
+      "key": "repo",
+      "label": "Agentes: repositorio GitHub para busca de issues (owner/name, opcional)",
+      "default": ""
+    },
+    {
+      "key": "default_agent",
+      "label": "Agentes: agente padrao (opencode/cursor-agent/claude; vazio = automatico)",
+      "default": ""
+    }
+  ],
+  "backend": "backend.py",
+  "global": "ui/global.js",
+  "submodules": [
+    {
+      "id": "agents",
+      "name": "Agentes e Issues",
+      "defaultOn": false,
+      "permissions": [
+        "agent:run",
+        "github:read-issues"
+      ],
+      "nav": {
+        "label": "Agentes",
+        "path": "/agents",
+        "group": "Agentes"
+      }
+    }
+  ]
+}
